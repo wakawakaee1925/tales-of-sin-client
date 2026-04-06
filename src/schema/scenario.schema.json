@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "scenario.schema.json",
+  "title": "Scenario",
+  "type": "object",
+  "required": ["meta", "characters", "locations", "evidence", "traps", "phases", "truth"],
+  "properties": {
+    "meta": { "$ref": "#/definitions/ScenarioMeta" },
+    "characters": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Character" }
+    },
+    "locations": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Location" }
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Evidence" }
+    },
+    "traps": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/Trap" }
+    },
+    "phases": { "$ref": "#/definitions/Phases" },
+    "truth": { "$ref": "#/definitions/Truth" }
+  },
+  "definitions": {
+    "ScenarioMeta": {
+      "type": "object",
+      "required": ["id", "title", "description", "version", "createdAt", "updatedAt"],
+      "properties": {
+        "id":          { "type": "string" },
+        "title":       { "type": "string" },
+        "description": { "type": "string" },
+        "version":     { "type": "string" },
+        "createdAt":   { "type": "string", "format": "date-time" },
+        "updatedAt":   { "type": "string", "format": "date-time" },
+        "coverImage":  { "$ref": "#/definitions/ImageSource" }
+      }
+    },
+    "ImageSource": {
+      "type": "object",
+      "required": ["type", "value"],
+      "properties": {
+        "type":  { "type": "string", "enum": ["url", "base64", "asset"] },
+        "value": { "type": "string" },
+        "alt":   { "type": "string" }
+      }
+    },
+    "Character": {
+      "type": "object",
+      "required": ["id", "name", "role", "description"],
+      "properties": {
+        "id":           { "type": "string" },
+        "name":         { "type": "string" },
+        "role":         { "type": "string", "enum": ["detective", "culprit", "suspect"] },
+        "description":  { "type": "string" },
+        "profileImage": { "$ref": "#/definitions/ImageSource" },
+        "alibi":        { "type": "string" },
+        "secretMotive": { "type": "string", "description": "culprit only — never expose to client" }
+      }
+    },
+    "Location": {
+      "type": "object",
+      "required": ["id", "name", "description", "isLocked"],
+      "properties": {
+        "id":              { "type": "string" },
+        "name":            { "type": "string" },
+        "description":     { "type": "string" },
+        "image":           { "$ref": "#/definitions/ImageSource" },
+        "isLocked":        { "type": "boolean" },
+        "unlockCondition": { "type": "string" }
+      }
+    },
+    "Evidence": {
+      "type": "object",
+      "required": ["id", "name", "description", "locationId", "visibilityRule"],
+      "properties": {
+        "id":                   { "type": "string" },
+        "name":                 { "type": "string" },
+        "description":          { "type": "string" },
+        "locationId":           { "type": "string" },
+        "visibilityRule":       { "type": "string", "enum": ["finder_only", "auto_public"] },
+        "image":                { "$ref": "#/definitions/ImageSource" },
+        "relatedCharacterIds":  { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "TrapEffect": {
+      "type": "object",
+      "required": ["targetId", "description", "isActive"],
+      "properties": {
+        "targetId":    { "type": "string", "description": "evidenceId or locationId" },
+        "description": { "type": "string" },
+        "isActive":    { "type": "boolean" }
+      }
+    },
+    "Trap": {
+      "type": "object",
+      "required": ["id", "name", "type", "culpritId", "description", "effect"],
+      "properties": {
+        "id":          { "type": "string" },
+        "name":        { "type": "string" },
+        "type":        { "type": "string", "enum": ["hide_evidence", "fake_evidence", "block_location"] },
+        "culpritId":   { "type": "string" },
+        "description": { "type": "string" },
+        "effect":      { "$ref": "#/definitions/TrapEffect" }
+      }
+    },
+    "Phases": {
+      "type": "object",
+      "required": ["investigation", "accusation"],
+      "properties": {
+        "investigation": {
+          "type": "object",
+          "required": ["rounds"],
+          "properties": {
+            "rounds":     { "type": "integer", "minimum": 1 },
+            "timeLimit":  { "type": "integer", "description": "minutes, 0 = unlimited" }
+          }
+        },
+        "accusation": {
+          "type": "object",
+          "required": ["enabled"],
+          "properties": {
+            "enabled":   { "type": "boolean" },
+            "timeLimit": { "type": "integer", "description": "seconds" }
+          }
+        }
+      }
+    },
+    "Truth": {
+      "type": "object",
+      "required": ["culpritId", "motive", "method", "timeline", "solution"],
+      "description": "NEVER expose to client",
+      "properties": {
+        "culpritId":         { "type": "string" },
+        "motive":            { "type": "string" },
+        "method":            { "type": "string" },
+        "timeline":          { "type": "string" },
+        "solution":          { "type": "string" },
+        "hiddenEvidenceIds": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
