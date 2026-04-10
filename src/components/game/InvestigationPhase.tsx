@@ -365,12 +365,11 @@ function MemoryPuzzle({ onClear }: { onClear: () => void }) {
 
 interface PuzzleGameProps {
   locationName: string
-  evidenceCount: number
   onComplete: (stagesCleared: number) => void
   onExit: () => void
 }
 
-function PuzzleGame({ locationName, evidenceCount, onComplete, onExit }: PuzzleGameProps) {
+function PuzzleGame({ locationName, onComplete, onExit }: PuzzleGameProps) {
   const PUZZLE_TYPES: PuzzleType[] = ['sliding', 'code', 'connection', 'memory']
 
   const [timeLeft,      setTimeLeft]      = useState(60)
@@ -505,7 +504,7 @@ export default function InvestigationPhase({ room, roomId, userId, token, phase,
   const currentPhaseNum = phase === 'investigation1' ? 1 : 2
   const locations = (room.scenario?.locations ?? []).filter(l => l.searchable)
 
-  function isLocked(locId: string, unlockedBy?: string): boolean {
+  function isLocked(_locId: string, unlockedBy?: string): boolean {
     if (!unlockedBy) return false
     return !myEvidences.some(e => e.id === unlockedBy)
   }
@@ -556,7 +555,6 @@ export default function InvestigationPhase({ room, roomId, userId, token, phase,
     return (
       <PuzzleGame
         locationName={selectedLoc.name}
-        evidenceCount={selectedLoc.evidenceCount}
         onComplete={handlePuzzleComplete}
         onExit={handleBackToSelect}
       />

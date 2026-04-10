@@ -67,6 +67,8 @@ export interface RoomInfo {
   scenario: {
     meta: { title: string; playerCount: { min: number; max: number }; synopsis?: string }
     characters: CharacterPublic[]
+    locations?: { id: string; name: string; description: string; searchable: boolean; unlockedBy?: string }[]
+    evidences?: { id: string; name: string; locationId: string; description: string; phase?: number; isCritical?: boolean }[]
   } | null
   status: string
   players: PlayerInfo[]

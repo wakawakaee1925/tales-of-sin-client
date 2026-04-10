@@ -248,7 +248,7 @@ export default function GamePage() {
         )
       case 'investigation1':
       case 'investigation2':
-        if (!room.scenario) return <div className="flex items-center justify-center h-full text-sm text-neutral-500">로딩 중...</div>
+        if (!room || !room.scenario) return <div className="flex items-center justify-center h-full text-sm text-neutral-500">로딩 중...</div>
         return (
           <InvestigationPhase
             room={room}
